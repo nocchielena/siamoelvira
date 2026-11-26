@@ -12,6 +12,10 @@
       if (href.slice(-1) === '/') a.setAttribute('href', href + 'index.html');
     });
   }
+  // Menu pills and pictures stay in place: no native drag-and-drop of links or images.
+  document.querySelectorAll('a, img').forEach(function (el) { el.setAttribute('draggable', 'false'); });
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- scaling: the canvas always fills the window width ----------

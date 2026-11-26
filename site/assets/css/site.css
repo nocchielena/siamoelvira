@@ -77,6 +77,8 @@ body {
 
 .w { position: absolute; display: block; margin: 0; }
 a.w { color: inherit; text-decoration: none; }
+/* Links and images are not draggable: dragging a menu pill must not lift it off the page. */
+a, img { -webkit-user-drag: none; user-drag: none; }
 
 .text { display: flex; flex-direction: column; overflow-wrap: break-word; }
 .text > h1, .text > h2, .text > h3, .text > h4, .text > h5, .text > h6, .text > p {
