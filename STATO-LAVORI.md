@@ -1,6 +1,6 @@
 # Stato dei lavori — siamoelvira.com
 
-Aggiornato: 20 ottobre 2026
+Aggiornato: 27 novembre 2026
 
 ## Dove siamo
 
@@ -14,6 +14,7 @@ Aggiornato: 20 ottobre 2026
 - Sito ricostruito come statico (10 pagine, 3 layout: desktop, tablet, telefono), font Inter al posto di Graphik.
 - Repository trasferito su `nocchielena`, Pages attivo.
 - Correzioni mobile (commit 39b7f6a): footer su tutte le pagine, pulsante "Invia" visibile su sfondo bianco, spazio sotto i moduli, immagine vuota nel menu.
+- Verifica responsive (27 novembre 2026): tutte le pagine hanno la stessa altezza dell'originale su telefono, tablet e computer. Corretto il modulo contatti su telefono (casella messaggio troppo alta, striscia bianca in fondo alla pagina).
 
 ## Da fare, in ordine
 

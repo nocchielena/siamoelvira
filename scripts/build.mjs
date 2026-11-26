@@ -534,26 +534,33 @@ function renderForm(o, ctx) {
   if (bh['text-color'] && bh['text-color'] !== 'inherit') hov.color = rgba(bh['text-color'], pct(inherit(bh['text-opacity'], 100)));
   if (Object.keys(hov).length) ctx.css.push(`@media (hover:hover){#${id} .submit:hover{${style(hov)}}}`);
 
-  const fields = [...(o.fields || [])].sort((a, b) => a.sort - b.sort).map((fd, i) => {
+  // Like the original, the fields fill the form's box exactly: each starts at its natural height
+  // (39px; a message box 95px for 5 rows, ~13px less per row fewer) and the spare space is shared evenly.
+  const sorted = [...(o.fields || [])].sort((a, b) => a.sort - b.sort);
+  const natural = sorted.map((fd) => (fd.tp === 'text' && (fd.rows || 1) > 1 ? 95 - (5 - Math.min(5, fd.rows)) * 40 / 3 : fieldH));
+  const spare = (o.h || 0) - gutter * sorted.length - fieldH - natural.reduce((a, b) => a + b, 0);
+  const share = spare > 0 ? spare / (sorted.length + 1) : 0;
+  const btnH = fieldH + share;
+  const fields = sorted.map((fd, i) => {
     const name = esc(fd.caption);
     const req = fd.optional ? '' : ' required';
     const fid = `${id}-${i}`;
     const label = `<label class="sr-only" for="${fid}">${name}</label>`;
     if (fd.tp === 'text') {
       const rows = fd.rows || 1;
-      const h = rows > 1 ? 95 : fieldH;
+      const h = natural[i] + share;
       return `${label}<textarea class="field" id="${fid}" name="${name}" placeholder="${name}" rows="${rows}" style="height:${px(h)}"${req}></textarea>`;
     }
     const type = fd.tp === 'email' ? 'email' : fd.tp === 'phone' ? 'tel' : 'text';
     const ac = fd.tp === 'email' ? 'email' : fd.tp === 'name' ? 'name' : 'off';
-    return `${label}<input class="field" id="${fid}" type="${type}" name="${name}" placeholder="${name}" autocomplete="${ac}" style="height:${px(fieldH)}"${req}>`;
+    return `${label}<input class="field" id="${fid}" type="${type}" name="${name}" placeholder="${name}" autocomplete="${ac}" style="height:${px(natural[i] + share)}"${req}>`;
   }).join('');
   const action = esc(config.formEndpoint);
   return `<form id="${id}" class="w form" method="post" action="${action}" style="${style(box(o, { height: 'auto' }))}"${anim}>` +
     `<input type="hidden" name="_subject" value="Nuovo messaggio dal sito (${esc(ctx.page.title)})">` +
     `<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">` +
     fields +
-    `<button class="submit" type="submit" style="height:${px(fieldH)}" data-sent="${esc(o.button_caption_after_submit || config.formThanks)}">${esc(o['button-caption'] || 'Invia')}</button>` +
+    `<button class="submit" type="submit" style="height:${px(btnH)}" data-sent="${esc(o.button_caption_after_submit || config.formThanks)}">${esc(o['button-caption'] || 'Invia')}</button>` +
     `<p class="form-status" role="status" aria-live="polite"></p></form>`;
 }
 
@@ -604,12 +611,7 @@ const sharedFooter = pages.flatMap((p) => p.widgets).filter((w) => w.is_global &
 
 function renderLayout(page, layout) {
   const ctx = new Ctx(page, layout);
-  // On phones the rendered form is ~24px taller than its box in the original, so it covered the element below it.
-  const PHONE_FORM_SHIFT = 24;
-  const phoneForms = layout.name === 'phone'
-    ? page.widgets.map((w) => resolveWidget(w, layout, page._id)).filter((o) => o.type === 'form' && !o.hidden)
-    : [];
-  const height = pageHeight(page, layout) + (phoneForms.length ? PHONE_FORM_SHIFT : 0);
+  const height = pageHeight(page, layout);
   const addFooter = layout.name === 'phone' && !PHONE_FOOTER_SKIP.has(page.uri);
   const widgets = [...page.widgets, ...(addFooter ? sharedFooter.filter((w) => !page.widgets.includes(w)) : [])]
     .map((w) => {
@@ -617,10 +619,6 @@ function renderLayout(page, layout) {
       return addFooter && sharedFooter.includes(w) ? { ...o, hidden: false } : o;
     })
     .filter((o) => !o.hidden && o.type !== 'background')
-    .map((o) => {
-      const below = phoneForms.some((f) => o !== f && o.type !== 'form' && !o.fixed_position && !o.sticked && o.y >= f.y + f.h - 10);
-      return below ? { ...o, y: o.y + PHONE_FORM_SHIFT } : o;
-    })
     .map((o) => {
       // elements pinned to the bottom (e.g. the footer) keep their distance from the page end
       if (o.sticked === 'bottom' && o.sticked_margin != null && !o.fixed_position) return { ...o, y: height - o.sticked_margin - o.h };
