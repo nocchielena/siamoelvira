@@ -27,6 +27,10 @@ Aggiornato: 27 novembre 2026
 1. Controllare siamoelvira.com dal browser, video di sfondo della home compreso (Vimeo blocca i test automatici).
 2. Solo dopo, disdire Readymag.
 
+## Da riprendere più avanti
+
+- Home su telefono: il video di sfondo è fermo sotto il titolo, senza l'animazione allo scorrimento (scelta del 27 novembre 2026, per semplicità). Su computer e tablet l'animazione c'è. Le correzioni sono in `src/data/scroll-fix.json`; per riprovare l'animazione su telefono si cambia lì la voce `…@phone`.
+
 ## Miglioramenti possibili (dal design critique)
 
 - Testi alternativi (`alt`) per le immagini, soprattutto i loghi dei partner.
