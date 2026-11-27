@@ -623,7 +623,9 @@ const sharedFooter = pages.flatMap((p) => p.widgets).filter((w) => w.is_global &
 
 function renderLayout(page, layout) {
   const ctx = new Ctx(page, layout);
-  const height = pageHeight(page, layout);
+  // Optional extra room in one layout (src/data/scroll-fix.json → _shift): everything below `from` moves down by `by`.
+  const shift = (scrollFix._shift || {})[`${page.uri}@${layout.name}`];
+  const height = pageHeight(page, layout) + (shift ? shift.by : 0);
   const addFooter = layout.name === 'phone' && !PHONE_FOOTER_SKIP.has(page.uri);
   const widgets = [...page.widgets, ...(addFooter ? sharedFooter.filter((w) => !page.widgets.includes(w)) : [])]
     .map((w) => {
@@ -631,6 +633,12 @@ function renderLayout(page, layout) {
       return addFooter && sharedFooter.includes(w) ? { ...o, hidden: false } : o;
     })
     .filter((o) => !o.hidden && o.type !== 'background')
+    .map((o) => {
+      if (!shift || o.fixed_position || o.type === 'hotspot' || o.sticked) return o;
+      if (o.y >= shift.from) return { ...o, y: o.y + shift.by };
+      if (o.y + o.h > shift.from) return { ...o, h: o.h + shift.by };
+      return o;
+    })
     .map((o) => {
       // elements pinned to the bottom (e.g. the footer) keep their distance from the page end
       if (o.sticked === 'bottom' && o.sticked_margin != null && !o.fixed_position) return { ...o, y: height - o.sticked_margin - o.h };

@@ -83,7 +83,7 @@
       var st = cfg.steps[i];
       pos += st.o || 0;
       var p = st.d > 0 ? Math.min(1, Math.max(0, (y - pos) / st.d)) : 1;
-      var k = ease(p);
+      var k = st.e === 'linear' ? p : ease(p);
       if (st.dx !== undefined) { tx += st.dx * k; ty += st.dy * k; }
       if (st.s) s = st.s[0] + (st.s[1] - st.s[0]) * k;
       if (st.r) r = st.r[0] + (st.r[1] - st.r[0]) * k;
