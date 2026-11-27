@@ -2,6 +2,7 @@
 // Usage: npm run build
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {
   SRC, OUT, LAYOUTS, loadProject, resolveWidget, pageHeight,
   pictureRemote, slideRemote, localAssetName,
@@ -17,6 +18,9 @@ const textStyles = new Map(project.textStyles.project.map((s) => [s.name, s]));
 const usedAssets = new Set();
 // Placeholder replaced per page with the relative path to the site root, so pages also open from disk.
 const ASSET_ROOT = '%ROOT%';
+// Content hash appended to CSS/JS links, so browsers fetch the new file right after each change.
+const ASSET_VERSION = Object.fromEntries(['css', 'js'].map((k) => [k,
+  crypto.createHash('sha1').update(fs.readFileSync(path.join(SRC, `assets/${k}/site.${k}`))).digest('hex').slice(0, 8)]));
 
 // ---------- small helpers ----------
 
@@ -718,9 +722,9 @@ ${notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" h
 <link rel="manifest" href="%ROOT%site.webmanifest">
 <meta name="theme-color" content="#000000">
 ${isHome && !notFound ? `<script type="application/ld+json">${structuredData()}</script>\n` : ''}${layouts.some((l) => l.html.includes('player.vimeo.com')) ? '<link rel="preconnect" href="https://player.vimeo.com">\n<link rel="preconnect" href="https://i.vimeocdn.com">\n<link rel="preconnect" href="https://f.vimeocdn.com">\n' : ''}<link rel="preload" href="%ROOT%assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%ROOT%assets/css/site.css">
+<link rel="stylesheet" href="%ROOT%assets/css/site.css?v=${ASSET_VERSION.css}">
 <script>(function(){var d=document.documentElement,m=window.matchMedia,w=d.clientWidth,c=m('(max-width:767.98px)').matches?320:m('(min-width:768px) and (max-width:1023.98px) and (pointer:coarse)').matches?768:1024;if(c===1024)w=Math.min(Math.max(w,769),3600);d.style.setProperty('--z',w/c);d.classList.add('js')})();</script>
-<script src="%ROOT%assets/js/site.js" defer></script>
+<script src="%ROOT%assets/js/site.js?v=${ASSET_VERSION.js}" defer></script>
 <style>
 ${linkStyleCss()}
 ${layouts.map((l) => l.css).join('\n')}
