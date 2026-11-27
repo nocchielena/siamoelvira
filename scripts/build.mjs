@@ -432,6 +432,9 @@ function videoEmbed(o) {
     if (o.autoplay) { q.set('autoplay', '1'); q.set('autopause', '0'); }
     if (o.mute || o.autoplay) q.set('muted', '1');
     if (o.loop) q.set('loop', '1');
+    // Background video (autoplay, no controls): Vimeo's background mode hides the player UI
+    // ("Unmute", pause, timer) that iPhones otherwise show over the video.
+    if (o.autoplay && o.controls === false) { q.set('background', '1'); q.set('playsinline', '1'); }
     return `https://player.vimeo.com/video/${id}?${q}`;
   }
   const id = o.video_id || String(o.url).match(/[?&]v=([\w-]+)/)?.[1];
@@ -454,7 +457,8 @@ function renderVideo(o, ctx) {
   } else {
     inner = `<iframe src="${esc(src)}" title="${title}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
   }
-  return `<div id="${id}" class="w video" style="${style(css)}"${anim}>${inner}</div>`;
+  const bg = o.autoplay && o.controls === false ? ' bg-video' : '';
+  return `<div id="${id}" class="w video${bg}" style="${style(css)}"${anim}>${inner}</div>`;
 }
 
 // ---------- slideshow ----------

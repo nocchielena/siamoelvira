@@ -197,3 +197,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* Video di sfondo: non intercetta tocchi e clic, così sul telefono si scorre la pagina
+   anche passando sopra il video e il player non mostra i suoi comandi */
+.w.video.bg-video iframe { pointer-events: none; }
