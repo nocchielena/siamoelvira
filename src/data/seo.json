@@ -1,0 +1,60 @@
+{
+  "siteName": "elvira",
+  "organization": {
+    "name": "Associazione culturale elvira",
+    "alternateName": ["elvira", "siamo elvira", "siamoelvira"],
+    "email": "siamoelvira@gmail.com",
+    "taxID": "97831380015",
+    "foundingDate": "2018",
+    "city": "Torino",
+    "founders": ["Beatrice Surano", "Morena Terranova", "Dunja Lavecchia"],
+    "sameAs": [
+      "https://www.instagram.com/siamoelvira/",
+      "https://www.facebook.com/siamoelvira",
+      "https://vimeo.com/siamoelvira",
+      "https://www.rutacamp.com"
+    ]
+  },
+  "pages": {
+    "home": {
+      "title": "elvira – Associazione culturale di cinema e video a Torino",
+      "description": "Siamo elvira, associazione culturale di Torino: raccontiamo storie con la videocamera. Documentari, produzione video, formazione e cinema ad alto impatto sociale."
+    },
+    "chisiamo": {
+      "title": "Chi siamo – elvira",
+      "description": "elvira nasce a Torino nel 2018, fondata da Beatrice Surano, Morena Terranova e Dunja Lavecchia: cinema e video con la lente dell’ecologismo e del femminismo intersezionale."
+    },
+    "cosafacciamo": {
+      "title": "Cosa facciamo – elvira",
+      "description": "Produzione video, corsi e laboratori nelle scuole, Ruta Summer Film School, Elvira Film Club e il nostro film About Last Year: tutti i progetti di elvira."
+    },
+    "sostienici": {
+      "title": "Sostienici – elvira",
+      "description": "Sostieni elvira con una donazione libera o diventa socia/o con un contributo minimo di 5 euro: aiutaci a fare cinema che crea comunità e cambiamento culturale."
+    },
+    "rutasummerfilmschool": {
+      "title": "Ruta Summer Film School – elvira",
+      "description": "Ruta è la scuola di cinema gratuita a basso impatto ambientale e ad alto impatto sociale, nata a Torino nel 2021 e organizzata da elvira con Hello Tomorrow."
+    },
+    "leragazzestannobene": {
+      "title": "Le ragazze stanno bene – elvira",
+      "description": "Un viaggio tematico tra spezzoni di film per raccontare le donne e i corpi in lotta nel cinema contemporaneo. Un incontro per scuole superiori e pubblico generalista."
+    },
+    "formazione": {
+      "title": "Corsi e laboratori di cinema – elvira",
+      "description": "Laboratori e workshop di cinema e video per scuole di ogni ordine e grado e per adulti, con percorsi formativi su misura. Contattaci per organizzare un corso."
+    },
+    "produzionevideo": {
+      "title": "Produzione video – elvira",
+      "description": "Dallo storyboard al montaggio: video promozionali, documentazione di festival ed eventi, racconti visivi per enti e associazioni del settore culturale e sociale."
+    },
+    "elvirafilmclub": {
+      "title": "Elvira Film Club – elvira",
+      "description": "Il nostro appuntamento mensile per andare al cinema insieme e parlarne dopo il film: uno spazio di confronto informale e inclusivo, con un occhio di riguardo per le registe."
+    },
+    "aboutlastyearfilm": {
+      "title": "About Last Year – il film di elvira",
+      "description": "About Last Year, il primo film di elvira: selezionato alla 38ª Settimana Internazionale della Critica di Venezia e vincitore del Nastro d’Argento “Valentina Pedicini”."
+    }
+  }
+}

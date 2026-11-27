@@ -9,6 +9,8 @@ import {
 
 const SITE_URL = 'https://siamoelvira.com';
 const config = JSON.parse(fs.readFileSync(path.join(SRC, 'data/config.json'), 'utf8'));
+// Titles, descriptions and organization data for search engines (src/data/seo.json).
+const seo = JSON.parse(fs.readFileSync(path.join(SRC, 'data/seo.json'), 'utf8'));
 const { project, pages } = loadProject();
 const pageById = new Map(pages.map((p) => [p._id, p]));
 const textStyles = new Map(project.textStyles.project.map((s) => [s.name, s]));
@@ -649,11 +651,32 @@ function seoText(page) {
     .map((w) => w.blocks.map((b) => b.text).join(' ')).join(' ').slice(0, 155);
 }
 
-function renderPage(page) {
+// Structured data (schema.org) on the home page: tells Google the site's name, logo and social profiles.
+function structuredData() {
+  const o = seo.organization;
+  const org = {
+    '@type': 'Organization', '@id': `${SITE_URL}/#organization`,
+    name: o.name, alternateName: o.alternateName, url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/assets/icons/icon-512.png`, email: o.email, taxID: o.taxID,
+    foundingDate: o.foundingDate, founder: o.founders.map((name) => ({ '@type': 'Person', name })),
+    address: { '@type': 'PostalAddress', addressLocality: o.city, addressCountry: 'IT' },
+    sameAs: o.sameAs,
+  };
+  const site = {
+    '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: seo.siteName,
+    alternateName: o.alternateName.filter((n) => n !== seo.siteName), url: `${SITE_URL}/`,
+    inLanguage: 'it-IT', publisher: { '@id': `${SITE_URL}/#organization` },
+  };
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, org] }).replace(/</g, '\\u003c');
+}
+
+function renderPage(page, { notFound = false } = {}) {
   const layouts = LAYOUTS.map((l) => renderLayout(page, l));
   const isHome = page.uri === 'home';
-  const title = isHome ? project.title : `${page.title} — ${project.title}`;
-  const description = isHome ? (project.description || seoText(page)) : seoText(page);
+  const meta = seo.pages[page.uri] || {};
+  const title = notFound ? `Pagina non trovata – ${seo.siteName}`
+    : meta.title || (isHome ? seo.siteName : `${page.title} – ${seo.siteName}`);
+  const description = meta.description || (isHome ? (project.description || seoText(page)) : seoText(page));
   const url = SITE_URL + pagePath(page);
   return `<!doctype html>
 <html lang="it" data-root="%ROOT%">
@@ -662,16 +685,21 @@ function renderPage(page) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${url}">
+${notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${esc(project.title)}">
+<meta property="og:site_name" content="${esc(seo.siteName)}">
+<meta property="og:locale" content="it_IT">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE_URL}/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="%ROOT%favicon.ico" sizes="48x48">
 <link rel="icon" href="%ROOT%favicon.svg" type="image/svg+xml">
-<link rel="preload" href="%ROOT%assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="%ROOT%apple-touch-icon.png">
+<link rel="manifest" href="%ROOT%site.webmanifest">
+<meta name="theme-color" content="#000000">
+${isHome && !notFound ? `<script type="application/ld+json">${structuredData()}</script>\n` : ''}<link rel="preload" href="%ROOT%assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="%ROOT%assets/css/site.css">
 <script>(function(){var d=document.documentElement,m=window.matchMedia,w=d.clientWidth,c=m('(max-width:767.98px)').matches?320:m('(min-width:768px) and (max-width:1023.98px) and (pointer:coarse)').matches?768:1024;if(c===1024)w=Math.min(Math.max(w,769),3600);d.style.setProperty('--z',w/c);d.classList.add('js')})();</script>
 <script src="%ROOT%assets/js/site.js" defer></script>
@@ -699,8 +727,8 @@ for (const page of pages) {
   fs.writeFileSync(path.join(dir, 'index.html'), renderPage(page).replaceAll('%ROOT%', root));
 }
 
-// 404 page reuses the home layout
-fs.copyFileSync(path.join(OUT, 'index.html'), path.join(OUT, '404.html'));
+// 404 page reuses the home layout; absolute paths because it is served at any URL
+fs.writeFileSync(path.join(OUT, '404.html'), renderPage(pages.find((p) => p.uri === 'home'), { notFound: true }).replaceAll('%ROOT%', '/'));
 
 // static assets
 const copy = (from, to) => fs.cpSync(path.join(SRC, from), path.join(OUT, to), { recursive: true });
@@ -714,7 +742,10 @@ for (const name of usedAssets) {
   if (fs.existsSync(from)) fs.copyFileSync(from, path.join(OUT, 'assets/img', name));
   else missing.push(name);
 }
-for (const [from, to] of [['assets/favicon.svg', 'favicon.svg'], ['assets/og-image.jpg', 'assets/og-image.jpg']]) {
+copy('assets/icons', 'assets/icons');
+for (const [from, to] of [['assets/favicon.svg', 'favicon.svg'], ['assets/og-image.jpg', 'assets/og-image.jpg'],
+  ['assets/icons/favicon.ico', 'favicon.ico'], ['assets/icons/apple-touch-icon.png', 'apple-touch-icon.png'],
+  ['assets/site.webmanifest', 'site.webmanifest']]) {
   if (fs.existsSync(path.join(SRC, from))) fs.copyFileSync(path.join(SRC, from), path.join(OUT, to));
 }
 for (const f of ['CNAME', 'robots.txt']) {
