@@ -128,10 +128,14 @@ function box(o, extra = {}) {
 
 // ---------- animations ----------
 
+// Hand-tuned scroll animations (src/data/scroll-fix.json), keyed by element id@layout.
+const scrollFix = JSON.parse(fs.readFileSync(path.join(SRC, 'data/scroll-fix.json'), 'utf8'));
+
 function animAttrs(o, ctx, elId) {
   const list = (o.animation || []).filter((a) => a.steps && a.steps.length);
   if (!list.length) return '';
   const scroll = [];
+  const fix = scrollFix[`${o._id}@${ctx.layout.name}`];
   for (const a of list) {
     const s = a.steps[0];
     if (a.type === 'load') {
@@ -164,7 +168,9 @@ function animAttrs(o, ctx, elId) {
         ctx.css.push(`@media (hover:hover){#${elId}:hover{${props.join(';')}}}`);
       }
     }
-    if (a.type === 'scroll') {
+    if (a.type === 'scroll' && fix) {
+      scroll.push(...fix);
+    } else if (a.type === 'scroll') {
       for (const st of a.steps) {
         const step = { o: st.start_offset || 0 };
         if (st.use_move) { step.dx = st.dx || 0; step.dy = st.dy || 0; }
@@ -703,7 +709,7 @@ ${notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" h
 <link rel="apple-touch-icon" href="%ROOT%apple-touch-icon.png">
 <link rel="manifest" href="%ROOT%site.webmanifest">
 <meta name="theme-color" content="#000000">
-${isHome && !notFound ? `<script type="application/ld+json">${structuredData()}</script>\n` : ''}<link rel="preload" href="%ROOT%assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+${isHome && !notFound ? `<script type="application/ld+json">${structuredData()}</script>\n` : ''}${layouts.some((l) => l.html.includes('player.vimeo.com')) ? '<link rel="preconnect" href="https://player.vimeo.com">\n<link rel="preconnect" href="https://i.vimeocdn.com">\n<link rel="preconnect" href="https://f.vimeocdn.com">\n' : ''}<link rel="preload" href="%ROOT%assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="%ROOT%assets/css/site.css">
 <script>(function(){var d=document.documentElement,m=window.matchMedia,w=d.clientWidth,c=m('(max-width:767.98px)').matches?320:m('(min-width:768px) and (max-width:1023.98px) and (pointer:coarse)').matches?768:1024;if(c===1024)w=Math.min(Math.max(w,769),3600);d.style.setProperty('--z',w/c);d.classList.add('js')})();</script>
 <script src="%ROOT%assets/js/site.js" defer></script>
