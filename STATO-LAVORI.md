@@ -17,7 +17,12 @@ Aggiornato: 27 novembre 2026
 - DNS su Bluehost spostati su GitHub Pages, HTTPS attivo (verificato 27 novembre 2026).
 - Verifica responsive (27 novembre 2026): tutte le pagine hanno la stessa altezza dell'originale su telefono, tablet e computer. Corretto il modulo contatti su telefono (casella messaggio troppo alta, striscia bianca in fondo alla pagina).
 
+- SEO (27 novembre 2026): titoli e descrizioni in `src/data/seo.json`, dati strutturati schema.org (WebSite + Organization) sulla home, icone in `src/assets/icons/`, 404 con noindex. Su Readymag l'indicizzazione era disattivata (`allowindex: false`), per questo Google mostrava "Nessuna informazione disponibile".
+
 ## Da fare, in ordine
+
+0. Sostituire l'icona provvisoria ("e" su nero) con il logo [elvira] in `src/assets/icons/` e `src/assets/favicon.svg`.
+0. Collegare Google Search Console a siamoelvira.com, inviare la sitemap e chiedere l'indicizzazione della home.
 
 1. Controllare siamoelvira.com dal browser, video di sfondo della home compreso (Vimeo blocca i test automatici).
 2. Solo dopo, disdire Readymag.
