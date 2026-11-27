@@ -173,7 +173,7 @@ function animAttrs(o, ctx, elId) {
       }
     }
     if (a.type === 'scroll' && fix) {
-      scroll.push(...fix);
+      scroll.push(...(Array.isArray(fix) ? fix : fix.steps || []));
     } else if (a.type === 'scroll') {
       for (const st of a.steps) {
         const step = { o: st.start_offset || 0 };
@@ -638,9 +638,13 @@ function renderLayout(page, layout) {
     })
     .filter((o) => !o.hidden && o.type !== 'background')
     .map((o) => {
+      const fix = scrollFix[`${o._id}@${layout.name}`];
+      return fix && !Array.isArray(fix) && fix.y != null ? { ...o, y: fix.y } : o;
+    })
+    .map((o) => {
       if (!shift || o.fixed_position || o.type === 'hotspot' || o.sticked) return o;
       if (o.y >= shift.from) return { ...o, y: o.y + shift.by };
-      if (o.y + o.h > shift.from) return { ...o, h: o.h + shift.by };
+      if (o.type === 'shape' && o.y + o.h > shift.from) return { ...o, h: o.h + shift.by }; // backgrounds grow
       return o;
     })
     .map((o) => {

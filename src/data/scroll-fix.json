@@ -1,9 +1,5 @@
 {
-  "_note": "Correzioni a mano delle animazioni allo scorrimento. Le chiavi 'id@layout' sostituiscono i passi originali di Readymag; 'e': 'linear' fa muovere l'elemento alla stessa velocità dello scorrimento (resta fermo sullo schermo). '_shift' abbassa di 'by' punti tutto ciò che sta sotto 'from' in una pagina/layout, per fare spazio.",
-  "_shift": {
-    "home@phone": { "from": 330, "by": 70 }
-  },
-  "6670149262fa7f00571f577d@phone": [
-    { "o": 0, "dx": 0, "dy": 120, "s": [1.25, 1], "d": 120, "e": "linear" }
-  ]
+  "_note": "Correzioni a mano. Chiavi 'id@layout': {\"y\": nuova posizione verticale, \"steps\": passi dell'animazione allo scorrimento ([] = nessuna animazione)}. 'e': 'linear' in un passo = movimento alla stessa velocità dello scorrimento. '_shift' abbassa di 'by' tutto ciò che sta sotto 'from' in 'pagina@layout'.",
+  "_shift": { "home@phone": { "from": 330, "by": 44 } },
+  "6670149262fa7f00571f577d@phone": { "y": 256, "steps": [] }
 }
